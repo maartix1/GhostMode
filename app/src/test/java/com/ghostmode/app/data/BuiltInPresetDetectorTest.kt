@@ -74,6 +74,8 @@ class BuiltInPresetDetectorTest {
     @Test
     fun stockAndroidBrandsUseStockPreset() {
         assertEquals(BuiltInPresets.ID_STOCK_PIXEL, detect(brand = "Google", model = "Pixel 9"))
+        // Some Pixels expose only a model code, not the word "Pixel", in Build.MODEL.
+        assertEquals(BuiltInPresets.ID_STOCK_PIXEL, detect(manufacturer = "Google", model = "GB7N6"))
         assertEquals(BuiltInPresets.ID_STOCK_PIXEL, detect(manufacturer = "motorola", model = "edge 50"))
         assertEquals(BuiltInPresets.ID_STOCK_PIXEL, detect(brand = "Nothing", model = "Phone (2)"))
     }
