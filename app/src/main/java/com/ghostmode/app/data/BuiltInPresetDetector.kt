@@ -64,7 +64,9 @@ object BuiltInPresetDetector {
             identity.containsAny("vivo", "iqoo", "originos", "funtouch") ->
                 BuiltInPresets.ID_ORIGINOS
 
-            identity.containsAny("google pixel", "pixel", "motorola", "motorola mobility", "nothing") ||
+            manufacturer.contains("google") ||
+                brand.contains("google") ||
+                identity.containsAny("google pixel", "pixel", "motorola", "motorola mobility", "nothing") ||
                 identity.containsAny("aosp", "stock android") ->
                 BuiltInPresets.ID_STOCK_PIXEL
 
