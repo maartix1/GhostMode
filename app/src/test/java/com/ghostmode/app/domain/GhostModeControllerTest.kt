@@ -44,6 +44,15 @@ class FakeShell : ShellExecutor {
         rules += Regex(pattern) to { command -> CommandResult(command, stdout, "", exitCode) }
     }
 
+    fun onOnce(pattern: String, stdout: String = "", exitCode: Int = 0) {
+        var firstCall = true
+        rules += Regex(pattern) to { command ->
+            val result = CommandResult(command, stdout, "", if (firstCall) exitCode else 0)
+            firstCall = false
+            result
+        }
+    }
+
     override suspend fun execute(command: String): CommandResult {
         gate?.await()
         executed += command
@@ -160,7 +169,7 @@ class GhostModeControllerTest {
         val snapshot = state.appliedSnapshot.value
         assertNotNull(snapshot)
         shell.executed.clear()
-        shell.on("set-allowed-network-types-for-users -s 1", exitCode = 1)
+        shell.onOnce("set-allowed-network-types-for-users -s 1", exitCode = 1)
 
         val outcome = controller.turnOff()
 
