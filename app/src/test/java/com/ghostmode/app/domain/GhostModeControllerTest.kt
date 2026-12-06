@@ -154,6 +154,32 @@ class GhostModeControllerTest {
     }
 
     @Test
+    fun turnOff_partialRestore_keepsSnapshotAndOnStateForRetry() = runTest {
+        state.setActivePresetId(BuiltInPresets.ID_STOCK_PIXEL)
+        controller.turnOn()
+        val snapshot = state.appliedSnapshot.value
+        assertNotNull(snapshot)
+        shell.executed.clear()
+        shell.on("set-allowed-network-types-for-users -s 1", exitCode = 1)
+
+        val outcome = controller.turnOff()
+
+        assertTrue(outcome is TurnOutcome.Partial)
+        assertTrue(state.isOn.value)
+        assertEquals(snapshot, state.appliedSnapshot.value)
+        assertTrue(shell.executed.any { it.contains("set-allowed-network-types-for-users -s 0") })
+        assertTrue(shell.executed.any { it.contains("set-allowed-network-types-for-users -s 1") })
+
+        // The failed restore is retried; once all commands succeed, the snapshot is cleared.
+        shell.executed.clear()
+        val retry = controller.turnOff()
+
+        assertTrue(retry is TurnOutcome.Success)
+        assertFalse(state.isOn.value)
+        assertNull(state.appliedSnapshot.value)
+    }
+
+    @Test
     fun turnOff_restoresCapturedMaskPerSlot() = runTest {
         state.setActivePresetId(BuiltInPresets.ID_STOCK_PIXEL)
         controller.turnOn()
