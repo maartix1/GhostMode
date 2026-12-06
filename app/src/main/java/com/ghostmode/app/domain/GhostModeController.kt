@@ -481,7 +481,10 @@ class GhostModeController(
             execute(resolveRestoreCommand(command, snapshot))
         }
         val changed = results.any { it.isSuccess }
-        if (changed) {
+        // Keep the snapshot and ON state until every restore command succeeds. Otherwise a
+        // later retry would lose the original values needed to finish restoring the device.
+        val fullyRestored = results.isNotEmpty() && results.all { it.isSuccess }
+        if (fullyRestored) {
             state.markOff()
             state.setImsUnboundAtBoot(AppliedSnapshot.BOOT_COUNT_UNKNOWN)
         }
